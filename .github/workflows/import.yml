@@ -1,0 +1,24 @@
+name: Import Subway Run build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download build and commit to repo root
+        run: |
+          curl -sL --fail --retry 3 -H "Cookie: accountToken=${{ secrets.GOFILE_TOKEN }}" -H "Referer: https://gofile.io/" -o /tmp/game.zip "${{ secrets.GOFILE_URL }}"
+          mkdir -p /tmp/game
+          unzip -o /tmp/game.zip -d /tmp/game
+          cp /tmp/game/index.html /tmp/game/index.js /tmp/game/index.audio.worklet.js /tmp/game/index.png /tmp/game/index.icon.png /tmp/game/index.pck /tmp/game/index.wasm.gz .
+          git config user.name "priyamuruganvaishven-gif"
+          git config user.email "priyamuruganvaishven-gif@users.noreply.github.com"
+          git add index.html index.js index.audio.worklet.js index.png index.icon.png index.pck index.wasm.gz
+          git commit -m "Add Subway Run playable web build"
+          git push
